@@ -1,34 +1,36 @@
-import { Page } from '@playwright/test';
-import { test as base, createBdd } from 'playwright-bdd';
-import dotenv from 'dotenv';
-import {getBaseUrl } from '../utils/env-util'
+import { test as base, createBdd } from "playwright-bdd";
+import { test as baseEyes } from "@applitools/eyes-playwright/fixture";
+import { World } from "./world";
+import { expect, mergeTests } from "@playwright/test";
+import { Eyes } from "@applitools/eyes-playwright";
+import dotenv from "dotenv";
+import { getBaseUrl } from "../utils/env-util";
 
-type World = { page: Page};
-
-export const test = base.extend<{ world: World }>({
-  world: async ({ page }, use) => {
-    await use({ page,});
+export const test = mergeTests(base, baseEyes).extend<{ world: World }>({
+  world: async ({ page, eyes }, use, testInfo) => {
+    const world = new World(page, eyes as Eyes, testInfo, expect);
+      try {
+      await use(world);
+    } finally {
+      // Always close the page if open
+      if (page && !page.isClosed()) {
+        await page.close();
+      }
+      // Always close the context if open
+      const context = page.context();
+      if (context) {
+        await context.close();
+      }
+    }
   },
 });
 
-export const baseTest = base;
-export const fixture = test;
-
-export const { Given, When, Then, BeforeAll,Before, } = createBdd(test, { 
-  worldFixture: 'world' 
+export const { Given, When, Then, Before, BeforeAll } = createBdd(test, {
+  worldFixture: "world",
 });
 
 BeforeAll(async function () {
-  dotenv.config({ path: './config/env_config/env.env' });
-  // console.log('ENV:', process.env.ENV)
-  // console.log('Environment variables loaded:', process.env);
-  // console.log('Running BeforeAll hook');
- 
+  dotenv.config({ path: "./config/env_config/env.env" });
+
   const baseUrl = getBaseUrl();
-//  console.log('Base URL for execution: ' + baseUrl);
-  
 });
-
-
-
-

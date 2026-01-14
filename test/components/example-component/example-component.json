@@ -1,0 +1,7 @@
+{
+  "defaultButton": "/components/button/default",
+  "primaryButton": "/components/button/primary",
+  "secondaryButton": "/components/button/secondary",
+  "buttonUrl": "https://example.com"
+}
+

@@ -1,5 +1,25 @@
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
+
+# Playwright BDD generated files
+.features-gen/
+.features-gen-desktop/
+.features-gen-device/
+
+# Applitools
+.applitools.config.js
+applitools.config.js
+
+# Test results
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+allure-results/
+allure-report/
+
+# Environment
+.env
+*.env.local
+
+# Cookies
+utils/cookies.json

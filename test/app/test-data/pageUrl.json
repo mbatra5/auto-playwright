@@ -1,10 +1,8 @@
 {
-    
-      "home": "/",
-      "login": "/login",
-      "contact": "/contact",
-      "about": "/about",
-      "careers":"/en/global/corporate/careers.html"
-   
-  }
-  
+  "home": "/",
+  "login": "/login",
+  "contact": "/contact",
+  "about": "/about",
+  "products": "/products",
+  "services": "/services"
+}

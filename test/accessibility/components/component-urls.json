@@ -1,0 +1,8 @@
+{
+  "exampleComponent": {
+    "default": "/components/example/default",
+    "primary": "/components/example/primary",
+    "secondary": "/components/example/secondary"
+  }
+}
+

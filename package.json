@@ -1,35 +1,60 @@
 {
-  "name": "bp_vision_playwright",
+  "name": "playwright-automation-framework",
   "version": "1.0.0",
-  "scripts": {
-    "app:regression": "cross-env ENV=CANARY TEST_TYPE=app npx bddgen && cross-env ENV=CANARY TEST_TYPE=app WORKERS=5 npx playwright test",
-    "app:chrome:smoke": "cross-env ENV=CANARY TEST_TYPE=app npx bddgen && cross-env ENV=CANARY TEST_TYPE=app WORKERS=1 npx playwright test --grep @sanity --project=chromium",
-    "app:canary:smoke": "cross-env ENV=CANARY TEST_TYPE=app npx bddgen && cross-env ENV=CANARY TEST_TYPE=app WORKERS=1 npx playwright test --grep @sanity --project=chrome",
-    "dev:component": "cross-env ENV=DEV TEST_TYPE=storybook npx bddgen && cross-env ENV=DEV TEST_TYPE=storybook WORKERS=1 npx playwright test --grep @button --project=firefox",
-    "app:canary:legal": "cross-env ENV=CANARY TEST_TYPE=app npx bddgen --config pwplaywright.config.ts && cross-env ENV=CANARY TEST_TYPE=app WORKERS=4 npx playwright test --config pwplaywright.config.ts --grep @legal --project=chrome",
-    "test:component": "cross-env ENV=DEV TEST_TYPE=app npx bddgen && cross-env ENV=DEV TEST_TYPE=app WORKERS=5 npx playwright test",
-    "accessibility:check": "cross-env ENV=CANARY TEST_TYPE=storybook npx bddgen && cross-env ENV=CANARY TEST_TYPE=storybook WORKERS=1 npx playwright test --grep '@accessibility' --project=chrome" ,
-    "accessibility:check:ui": "cross-env ENV=CANARY TEST_TYPE=storybook npx bddgen && cross-env ENV=CANARY TEST_TYPE=storybook WORKERS=1 npx playwright test --grep '@accessibility' --project=chrome --ui",
-    "accessibility:check:debug": "cross-env ENV=CANARY TEST_TYPE=storybook npx bddgen && cross-env ENV=CANARY TEST_TYPE=storybook WORKERS=1 npx playwright test --grep '@accessibility' --project=chrome --debug",
-    "generate-report": "ts-node utils/report-history.ts && allure generate ./allure-results --clean",
-    "open-report": "allure open ./allure-report"
-  },
-  "author": "",
   "license": "ISC",
-  "devDependencies": {
-    "@axe-core/playwright": "^4.10.1",
-    "@playwright/test": "^1.49.1",
-    "@types/fs-extra": "^11.0.4",
-    "@types/node": "^22.9.0",
-    "allure-playwright": "^3.0.9",
-    "cross-env": "^7.0.3",
-    "playwright-bdd": "^7.5.0",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.6.3"
+  "author": "",
+  "type": "commonjs",
+  "scripts": {
+    "// === APP VISUAL TESTS ===": "",
+    "App_Sanity": "cross-env ENV=$ENV TEST_TYPE=Chrome_App_Visual npx bddgen --config app.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Chrome_App_Visual BATCH_NAME=Chrome_App_Visual APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=1 npx playwright test --project=chrome --config app.playwright.config.ts",
+    "Desktop_App": "cross-env ENV=$ENV TEST_TYPE=Desktop_App_Visual npx bddgen --config app.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Desktop_App_Visual BATCH_NAME=Desktop_App_Visual APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=2 npx playwright test --project=chrome --config app.playwright.config.ts",
+    "Device_App": "cross-env ENV=$ENV TEST_TYPE=Device_App_Visual npx bddgen --config app.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Device_App_Visual BATCH_NAME=Device_App_Visual APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=3 npx playwright test --project=iPhone --config app.playwright.config.ts",
+    "// === COMPONENT VISUAL TESTS ===": "",
+    "Desktop_Component": "cross-env ENV=$ENV TEST_TYPE=Desktop_Component_Visual npx bddgen --config component.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Desktop_Component_Visual BATCH_NAME=Desktop_Component_Visual APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=2 npx playwright test --project=desktop --config component.playwright.config.ts",
+    "Device_Component": "cross-env ENV=$ENV TEST_TYPE=Device_Component_Visual npx bddgen --config component.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Device_Component_Visual BATCH_NAME=Device_Component_Visual APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=8 npx playwright test --project=device --config component.playwright.config.ts || true",
+    "// === FUNCTIONAL TESTS ===": "",
+    "FunctionalDesktop": "cross-env ENV=$ENV TEST_TYPE=Desktop_Component_Visual npx bddgen --config component.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Desktop_Component_Visual APPLITOOLS_IS_DISABLED=true WORKERS=5 npx playwright test --project=desktop --config component.playwright.config.ts",
+    "FunctionalDevice": "cross-env ENV=$ENV TEST_TYPE=Device_Component_Visual npx bddgen --config component.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=Device_Component_Visual APPLITOOLS_IS_DISABLED=true WORKERS=5 npx playwright test --project=device --config component.playwright.config.ts",
+    "Component_Functional": "npm run FunctionalDesktop & npm run FunctionalDevice & wait",
+    "// === ACCESSIBILITY TESTS ===": "",
+    "A11y_Desktop_Component": "cross-env ENV=$ENV TEST_TYPE=A11y_Desktop_Component npx bddgen --config accessibility.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=A11y_Desktop_Component APPLITOOLS_IS_DISABLED=true WORKERS=5 npx playwright test --project=desktop --config accessibility.playwright.config.ts",
+    "A11y_Device_Component": "cross-env ENV=$ENV TEST_TYPE=A11y_Device_Component npx bddgen --config accessibility.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=A11y_Device_Component APPLITOOLS_IS_DISABLED=true WORKERS=5 npx playwright test --project=device --config accessibility.playwright.config.ts",
+    "A11y_Desktop_App": "cross-env ENV=$ENV TEST_TYPE=A11y_Desktop_App npx bddgen --config accessibility.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=A11y_Desktop_App APPLITOOLS_IS_DISABLED=true WORKERS=5 npx playwright test --project=desktop --config accessibility.playwright.config.ts",
+    "A11y_Device_App": "cross-env ENV=$ENV TEST_TYPE=A11y_Device_App npx bddgen --config accessibility.playwright.config.ts && cross-env ENV=$ENV TEST_TYPE=A11y_Device_App APPLITOOLS_IS_DISABLED=true WORKERS=5 npx playwright test --project=device --config accessibility.playwright.config.ts",
+    "// === CUSTOM RUNS (Tags/Specs) ===": "",
+    "Spec": "cross-env ENV=$ENV RUNTESTON=$RUNTESTON APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=1 bash -c 'npx bddgen --config component.playwright.config.ts && BATCH_NAME=Spec-$SPEC npx playwright test $SPEC --project=$RUNTESTON --config component.playwright.config.ts'",
+    "Tag": "cross-env ENV=$ENV RUNTESTON=$RUNTESTON APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=2 bash -c 'npx bddgen --tags=$TAG --config component.playwright.config.ts && BATCH_NAME=Tag-$TAG npx playwright test --project=$RUNTESTON --config component.playwright.config.ts' || true",
+    "App_Spec": "cross-env ENV=$ENV RUNTESTON=$RUNTESTON APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=1 bash -c 'npx bddgen --config app.playwright.config.ts && BATCH_NAME=Spec-$SPEC npx playwright test $SPEC --project=$RUNTESTON --config app.playwright.config.ts'",
+    "App_Tag": "cross-env ENV=$ENV RUNTESTON=$RUNTESTON APPLITOOLS_IS_DISABLED=$APPLITOOLS_IS_DISABLED WORKERS=2 bash -c 'npx bddgen --tags=$TAG --config app.playwright.config.ts && BATCH_NAME=Tag-$TAG npx playwright test --project=$RUNTESTON --config app.playwright.config.ts'",
+    "// === UTILITIES ===": "",
+    "allure:generate": "npx allure-commandline generate allure-results --clean -o allure-report",
+    "clean": "rimraf allure-results && rimraf test-results && rimraf playwright-report && rimraf .features-gen && rimraf .features-gen-desktop && rimraf .features-gen-device",
+    "open-report": "allure open ./allure-report"
   },
   "dependencies": {
     "axe-core": "^4.10.2",
+    "chalk": "^5.6.2",
     "dotenv": "^16.4.6",
-    "fs-extra": "^11.3.0"
+    "fs-extra": "^11.2.0",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@applitools/eyes-playwright": "^1.42.4",
+    "@applitools/image": "^1.2.6",
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.57.0",
+    "@types/fs-extra": "^11.0.1",
+    "@types/node": "^22.9.0",
+    "allure-commandline": "^2.33.0",
+    "allure-playwright": "^3.2.1",
+    "cross-env": "^7.0.3",
+    "playwright-bdd": "^8.4.2",
+    "regexp-match-indices": "^1.0.2",
+    "rimraf": "^6.0.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=18.20.7"
   }
 }
