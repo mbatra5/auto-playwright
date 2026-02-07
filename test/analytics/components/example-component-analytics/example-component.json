@@ -1,0 +1,47 @@
+{
+  "defaultPage": "/components/example?variant=default",
+  "validEmail": "test@example.com",
+  "content_in_viewport": {
+    "event": "content_in_viewport",
+    "parameters": {
+      "content": {
+        "name": "Example Component",
+        "type": "Component",
+        "variant": "Default",
+        "page": "/components/example"
+      }
+    }
+  },
+  "content_cta_click": {
+    "event": "content_cta_click",
+    "parameters": {
+      "content": {
+        "name": "Example Component",
+        "type": "Component",
+        "variant": "Default",
+        "page": "/components/example"
+      },
+      "cta": {
+        "type": "Button",
+        "text": "Submit",
+        "url": "No Value Defined",
+        "destination": "Internal"
+      },
+      "input": {
+        "selection": "Opt-in: true"
+      }
+    }
+  },
+  "action_completion": {
+    "event": "action_completion",
+    "parameters": {
+      "content": {
+        "page": "/components/example"
+      },
+      "response": {
+        "type": "Form",
+        "status": "Success"
+      }
+    }
+  }
+}

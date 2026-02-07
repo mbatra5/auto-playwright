@@ -12,7 +12,8 @@ In today's fast-paced development environment, quality can't be an afterthought.
 
 - **🗣️ Behavior-Driven Development** - Write tests in plain English using Gherkin syntax, making them accessible to everyone from developers to product managers
 - **♿ Built-in Accessibility Testing** - Ensure WCAG 2.0/2.1/2.2 compliance (AA/AAA) with integrated axe-core scanning
-- **🎯 Three Testing Modes** - Seamlessly switch between application E2E, component isolation, and accessibility testing
+- **📈 Analytics Testing** - Validate dataLayer events (GTM/Google Analytics) to ensure tracking works as expected
+- **🎯 Four Testing Modes** - Seamlessly switch between application E2E, component isolation, accessibility, and analytics testing
 - **🌍 Multi-Environment Support** - Run tests across Development, Staging, and Production environments with a single command
 - **🚀 Parallel Execution** - Maximize efficiency with configurable worker pools and desktop/device parallel runs
 - **📊 Rich Reporting** - Beautiful Allure reports with historical trends, plus Playwright's native HTML reports
@@ -50,6 +51,96 @@ In today's fast-paced development environment, quality can't be an afterthought.
 │                 Playwright Engine                            │
 │         (Cross-Browser Automation Power)                     │
 └─────────────────────────────────────────────────────────────┘
+```
+
+### High-Level Framework Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        Playwright Testing Framework                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │   Visual     │  │  Functional  │  │Accessibility │  │  Analytics   │    │
+│  │   Testing    │  │   Testing    │  │   Testing    │  │   Testing    │    │
+│  │              │  │              │  │              │  │              │    │
+│  │ Applitools   │  │  Playwright  │  │   axe-core   │  │  DataLayer   │    │
+│  │    Eyes      │  │     BDD      │  │   WCAG 2.2   │  │    Events    │    │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘    │
+│         │                 │                 │                 │            │
+│         └─────────────────┼─────────────────┼─────────────────┘            │
+│                           │                 │                              │
+│                           ▼                 ▼                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                      Playwright Test Runner                          │   │
+│  │                                                                      │   │
+│  │   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐                 │   │
+│  │   │   Chrome    │  │   Firefox   │  │   Safari    │                 │   │
+│  │   └─────────────┘  └─────────────┘  └─────────────┘                 │   │
+│  │   ┌─────────────┐  ┌─────────────┐                                  │   │
+│  │   │    iPad     │  │   iPhone    │                                  │   │
+│  │   └─────────────┘  └─────────────┘                                  │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                    │                                       │
+│                                    ▼                                       │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                         Allure Reporter                              │   │
+│  │           📊 Dashboards  │  📸 Screenshots  │  📈 Trends            │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Analytics Testing Flow
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│                        Analytics Test Execution Flow                        │
+└────────────────────────────────────────────────────────────────────────────┘
+
+  ┌─────────────┐     ┌─────────────────────────────────────────────────────┐
+  │   Feature   │     │  @analytics @button @ctaClick @critical             │
+  │    File     │────▶│  Scenario: Verify content_cta_click event           │
+  │  (.feature) │     │    Given I am on the "button" analytics page        │
+  └─────────────┘     │    Then the dataLayer should contain expected...    │
+                      └─────────────────────────────────────────────────────┘
+                                              │
+                                              ▼
+  ┌─────────────┐     ┌─────────────────────────────────────────────────────┐
+  │  Test Data  │     │  analytics-common-step.ts                           │
+  │   (JSON)    │────▶│  ┌───────────────────────────────────────────────┐ │
+  │             │     │  │ Given: Load JSON → Navigate to URL            │ │
+  │ • URLs      │     │  │ Then:  Get dataLayer → Find event → Assert   │ │
+  │ • Expected  │     │  └───────────────────────────────────────────────┘ │
+  │   Events    │     └─────────────────────────────────────────────────────┘
+  └─────────────┘                             │
+                                              ▼
+                      ┌─────────────────────────────────────────────────────┐
+                      │              Playwright Browser                      │
+                      │  ┌───────────────────────────────────────────────┐  │
+                      │  │  page.goto(testURL)                           │  │
+                      │  │           │                                   │  │
+                      │  │           ▼                                   │  │
+                      │  │  page.evaluate(() => window.dataLayer)       │  │
+                      │  └───────────────────────────────────────────────┘  │
+                      └─────────────────────────────────────────────────────┘
+                                              │
+                                              ▼
+                      ┌─────────────────────────────────────────────────────┐
+                      │                   Assertion                          │
+                      │  ┌───────────────────────────────────────────────┐  │
+                      │  │  expect(actualEvent).toMatchObject(expected)  │  │
+                      │  │                                               │  │
+                      │  │  ✅ Pass: Event matches expected payload      │  │
+                      │  │  ❌ Fail: Shows Expected vs Received diff     │  │
+                      │  └───────────────────────────────────────────────┘  │
+                      └─────────────────────────────────────────────────────┘
+                                              │
+                                              ▼
+                      ┌─────────────────────────────────────────────────────┐
+                      │                  Allure Report                       │
+                      │         📊 Results  │  🔍 Diffs  │  📋 Steps        │
+                      └─────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -137,6 +228,21 @@ ENV=DEV npm run A11y_Device_Component
 
 # App accessibility testing
 ENV=DEV npm run A11y_Desktop_App
+```
+
+#### Analytics Tests
+```bash
+# All analytics tests
+ENV=DEV npm run Analytics_Component
+
+# Desktop analytics only
+ENV=DEV npm run Analytics_Desktop
+
+# Mobile device analytics only
+ENV=DEV npm run Analytics_Device
+
+# Run specific analytics tag
+ENV=DEV TAG=@critical npm run Analytics_Tag
 ```
 
 #### Custom Runs (Tags & Specs)
@@ -231,18 +337,29 @@ playwright-automation-framework/
 │   │       ├── example-component-common-steps.ts
 │   │       ├── example-component-pageobject.ts
 │   │       └── example-component.json
-│   └── accessibility/              # WCAG compliance tests
-│       ├── app/
-│       │   ├── app-a11y.feature
-│       │   └── app-a11y-steps.ts
+│   ├── accessibility/              # WCAG compliance tests
+│   │   ├── app/
+│   │   │   ├── app-a11y.feature
+│   │   │   └── app-a11y-steps.ts
+│   │   └── components/
+│   │       ├── component-a11y.feature
+│   │       ├── component-a11y-steps.ts
+│   │       └── component-urls.json
+│   └── analytics/                  # DataLayer event validation
 │       └── components/
-│           ├── component-a11y.feature
-│           ├── component-a11y-steps.ts
-│           └── component-urls.json
+│           ├── analytics-common-step.ts    # Shared Given/Then steps
+│           └── example-component-analytics/ # Template example
+│               ├── example-component-analytics.feature
+│               ├── example-component-analytics-step.ts
+│               ├── example-component-pageobject.ts
+│               └── example-component.json   # URLs + expected events
 ├── utils/
 │   ├── app-testdir.ts              # App test directory config
 │   ├── component-testdir.ts        # Component test directory config
 │   ├── accessibility-testdir.ts    # A11y test directory config
+│   ├── analytics-testdir.ts        # Analytics test directory config
+│   ├── datalayer-util.ts           # DataLayer operations
+│   ├── analytics-logger.ts         # Analytics event logging
 │   ├── env-util.ts                 # Environment management
 │   ├── generic-utils.ts            # Reusable utilities
 │   ├── allure-util.ts              # Allure metadata helpers
@@ -254,6 +371,7 @@ playwright-automation-framework/
 ├── app.playwright.config.ts        # Application E2E config
 ├── component.playwright.config.ts  # Component testing config
 ├── accessibility.playwright.config.ts # Accessibility testing config
+├── analytics.playwright.config.ts  # Analytics testing config
 ├── package.json                    # Dependencies & scripts
 └── tsconfig.json                   # TypeScript configuration
 ```
@@ -262,7 +380,7 @@ playwright-automation-framework/
 
 ## 🎯 Configuration Files
 
-### Three Specialized Playwright Configs
+### Four Specialized Playwright Configs
 
 #### 1. `app.playwright.config.ts` - Application E2E Testing
 - **Purpose**: Full application end-to-end testing
@@ -284,6 +402,13 @@ playwright-automation-framework/
 - **Features**: Allure categories for violation severity, fully parallel
 - **Timeouts**: 120s test, 30s expect
 - **Use Case**: WCAG AA/AAA compliance validation
+
+#### 4. `analytics.playwright.config.ts` - DataLayer Event Validation
+- **Purpose**: Validate analytics tracking implementation
+- **Projects**: Desktop and Device
+- **Features**: Allure reporter with event payload logging, dataLayer utilities
+- **Timeouts**: 120s test, 30s expect
+- **Use Case**: GTM/Google Analytics event validation, tracking QA
 
 ---
 
@@ -533,6 +658,179 @@ const customResults = await axeTestInstance.checkAAGuidelinesDisablingRules(['co
 - WCAG 2.0 Level A, AA, AAA
 - WCAG 2.1 Level A, AA, AAA
 - WCAG 2.2 Level A, AA, AAA
+
+---
+
+## 📈 Analytics Testing
+
+Validate **dataLayer events** (Google Tag Manager / Google Analytics) to ensure tracking implementation is correct:
+
+### What is Analytics Testing?
+
+Analytics testing validates that JavaScript tracking events fire correctly when users interact with your application. This ensures marketing, product, and analytics teams receive accurate data.
+
+**Supported Event Types:**
+- `content_in_viewport` — Fires when a component becomes visible in the viewport
+- `content_cta_click` — Fires when a user clicks a call-to-action button
+- `content_control_interaction` — Fires when a user interacts with form controls (checkbox, radio, etc.)
+
+### Test Structure
+
+```gherkin
+Feature: Example Component - DataLayer Analytics
+
+  @analytics @exampleComponent @inViewport @critical
+  Scenario: Verify content_in_viewport event when component is visible
+    Given I am on the "example-component" analytics "defaultPage" page
+    Then the dataLayer should contain expected "content_in_viewport" event
+
+  @analytics @exampleComponent @ctaClick @actionCompletion @critical
+  Scenario: Verify content_cta_click and action_completion events on component interaction
+    Given I am on the "example-component" analytics "defaultPage" page
+    When I enter a valid email in the component
+    And I check the consent checkbox
+    And I click the submit button
+    Then the dataLayer should contain expected "content_cta_click" event
+    Then the dataLayer should contain expected "action_completion" event
+```
+
+### Step Implementation
+
+```typescript
+import { Given, Then, Before } from "../../../config/fixture";
+import { getBaseUrl } from "../../../utils/env-util";
+import { DataLayerUtils } from "../../../utils/datalayer-util";
+import { AnalyticsLogger } from "../../../utils/analytics-logger";
+
+let dataLayerUtils: DataLayerUtils;
+let currentTestData: any;
+
+Before(async function () {
+  dataLayerUtils = new DataLayerUtils(this.page);
+});
+
+Given(
+  "I am on the {string} analytics page",
+  async function (dataKey: string) {
+    const testData = JSON.parse(
+      JSON.stringify(require("./component.json"))
+    );
+    currentTestData = testData;
+    const url = getBaseUrl() + testData[dataKey];
+    await this.page.goto(url);
+    await this.page.waitForLoadState("networkidle");
+  }
+);
+
+Then(
+  "the dataLayer should contain expected {string} event",
+  async function (eventType: string) {
+    const expected = currentTestData[eventType];
+    const actual = await dataLayerUtils.findDataLayerEvent(expected.event);
+
+    // Log to console + Allure report
+    await AnalyticsLogger.logDataLayerEvent(eventType, actual, expected);
+
+    this.expect(actual, `Event "${expected.event}" not found`).toBeDefined();
+    this.expect(actual).toMatchObject(expected);
+
+    // Clear dataLayer for next assertion
+    await dataLayerUtils.clearDataLayer();
+  }
+);
+```
+
+### Test Data Format
+
+```json
+{
+  "defaultPage": "/components/example?variant=default",
+  "validEmail": "test@example.com",
+  "content_in_viewport": {
+    "event": "content_in_viewport",
+    "parameters": {
+      "content": {
+        "name": "Example Component",
+        "type": "Component",
+        "variant": "Default",
+        "page": "/components/example"
+      }
+    }
+  },
+  "content_cta_click": {
+    "event": "content_cta_click",
+    "parameters": {
+      "content": {
+        "name": "Example Component",
+        "type": "Component",
+        "variant": "Default",
+        "page": "/components/example"
+      },
+      "cta": {
+        "type": "Button",
+        "text": "Submit",
+        "url": "No Value Defined",
+        "destination": "Internal"
+      },
+      "input": {
+        "selection": "Opt-in: true"
+      }
+    }
+  },
+  "action_completion": {
+    "event": "action_completion",
+    "parameters": {
+      "content": {
+        "page": "/components/example"
+      },
+      "response": {
+        "type": "Form",
+        "status": "Success"
+      }
+    }
+  }
+}
+```
+
+### DataLayer Utilities
+
+```typescript
+// Get all dataLayer events
+const events = await dataLayerUtils.getDataLayer();
+
+// Find specific event by name
+const ctaEvent = await dataLayerUtils.findDataLayerEvent("content_cta_click");
+
+// Clear dataLayer (for sequential tests)
+await dataLayerUtils.clearDataLayer();
+```
+
+### Logging & Reporting
+
+Analytics tests automatically log detailed event information to:
+- **Console** — Formatted comparison of expected vs. actual events
+- **Allure Reports** — JSON attachments with full event payloads
+
+```
+============================================================
+  DATALAYER EVENT: content_cta_click
+============================================================
+  Status: ✅ Found
+  Event Name: content_cta_click
+
+  Expected:
+  {
+    "event": "content_cta_click",
+    "parameters": { ... }
+  }
+
+  Actual:
+  {
+    "event": "content_cta_click",
+    "parameters": { ... }
+  }
+============================================================
+```
 
 ---
 
